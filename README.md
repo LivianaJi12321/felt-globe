@@ -1,5 +1,7 @@
 # Felt Globe
 
+**Live site:** [https://livianaji12321.github.io/felt-globe/](https://livianaji12321.github.io/felt-globe/)
+
 A travel journal on a soft, needle-felted globe. Spin the globe, add the places you have visited, and keep photos and notes for each one.
 
 - **Felt cells:** the world is made of small wool pads. Each colour shows the ground: blue sea, green land, sandy desert, white snow.
