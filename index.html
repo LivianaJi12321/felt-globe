@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brick Atlas</title>
+  <meta name="description" content="Turn your travel photos into a little brick-built world.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='85' font-size='85'>🌍</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+  <script type="module" src="js/main.js?v=felt9"></script>
+</head>
+<body>
+  <canvas id="world" aria-label="3D brick globe"></canvas>
+
+  <header>
+    <button id="brand" type="button">
+      <span class="mark"><small id="brand-small"></small><span id="brand-name"></span></span>
+      <span id="tagline" class="tagline"></span>
+    </button>
+    <nav>
+      <label class="btn primary file"><span data-i18n="addPhotos"></span><input id="add-input" type="file" accept="image/*,.heic,.heif" multiple></label>
+      <button id="btn-places" class="icon find" type="button" data-i18n-label="findPlace">
+        <svg viewBox="0 0 24 24"><path d="M8.5 19.5s5.7-5.1 5.7-9.5a5.7 5.7 0 1 0-11.4 0c0 4.4 5.7 9.5 5.7 9.5Z"/><circle cx="8.5" cy="10" r="1.9"/><path d="M13 3.7a5.5 5.5 0 0 1 7.7 7"/><circle cx="17.3" cy="16.3" r="3"/><path d="m19.5 18.5 2.5 2.5"/></svg>
+      </button>
+      <button id="btn-add-place" class="icon" type="button" data-i18n-label="search">
+        <svg viewBox="0 0 24 24"><path d="M18.9 11q.1-.8.1-1.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21l1.8-1.7"/><circle cx="12" cy="9.5" r="2.5"/><path d="M18 14.5v6m-3-3h6"/></svg>
+      </button>
+      <button id="btn-backup" class="icon" type="button" data-i18n-label="backup">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+      </button>
+      <button id="btn-account" class="icon" type="button" data-i18n-label="account">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>
+      </button>
+      <button id="btn-lang" class="icon lang" type="button" data-i18n="language"></button>
+    </nav>
+  </header>
+
+  <div id="places-menu" class="menu" hidden>
+    <input id="places-search" type="search" autocomplete="off" data-i18n-ph="findPlace" data-i18n-label="findPlace">
+    <div id="places-list"></div>
+  </div>
+  <div id="account-menu" class="menu" hidden>
+    <p><strong id="account-who"></strong></p>
+    <p data-i18n="demoAccount"></p>
+    <button id="log-out" type="button" data-i18n="logOut"></button>
+  </div>
+  <div id="backup-menu" class="menu" hidden>
+    <button id="export" type="button" data-i18n="export"></button>
+    <label class="file"><span data-i18n="import"></span><input id="import" type="file" accept=".json,application/json"></label>
+    <button id="clear-sample" type="button" data-i18n="clearSample"></button>
+    <p data-i18n="privacy"></p>
+  </div>
+
+  <button id="btn-guide" class="icon" type="button" data-i18n-label="guide">?</button>
+  <button id="btn-sound" class="icon" type="button">
+    <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="waves" d="M15 9.5q2 2.5 0 5m2.5-7.5q4 5 0 10"/><path class="cross" d="m15.5 9.5 5 5m0-5-5 5"/></svg>
+  </button>
+
+  <aside id="panel" class="sheet" hidden>
+    <div class="bar">
+      <span class="eyebrow"><span id="panel-brand"></span> ATLAS</span>
+      <button id="panel-close" class="close" type="button" data-i18n-label="close">×</button>
+    </div>
+    <div class="scroll">
+      <div class="title">
+        <h2 id="panel-title"></h2>
+        <p class="coords"><i></i><span id="panel-coords"></span></p>
+      </div>
+      <div class="body">
+        <div class="album-head"><span class="eyebrow" data-i18n="note"></span><button id="add-note" class="pill" type="button" data-i18n="addNote"></button></div>
+        <div id="notes"></div>
+        <div class="album-head"><span class="eyebrow" data-i18n="album"></span><span id="panel-count" class="pill"></span></div>
+        <div id="pick-bar" hidden>
+          <p id="pick-text"></p>
+          <label id="move-line"><span data-i18n="moveTo"></span><select id="move-to"></select></label>
+          <div><strong id="pick-count" aria-live="polite"></strong><button id="pick-cancel" class="btn" type="button" data-i18n="cancel"></button><button id="pick-done" class="btn primary" type="button"></button></div>
+        </div>
+        <label class="drop file">
+          <strong>＋ <span data-i18n="upload"></span></strong><small data-i18n="uploadHint"></small>
+          <input id="panel-input" type="file" accept="image/*,.heic,.heif" multiple>
+        </label>
+        <div id="grid"></div>
+        <button id="remove-place" class="link" type="button" data-i18n="removePlace"></button>
+      </div>
+    </div>
+  </aside>
+
+  <dialog id="lightbox" class="sheet">
+    <div class="bar"><span id="lb-title" class="eyebrow"></span><button id="lb-close" class="close" type="button" data-i18n-label="close">×</button></div>
+    <div class="stage"><img id="lb-image" alt=""></div>
+    <div class="controls">
+      <button id="lb-prev" class="round" type="button" data-i18n-label="prev">←</button>
+      <div class="caption">
+        <input id="lb-caption" type="text" maxlength="280" data-i18n-ph="caption">
+        <small id="lb-name"></small>
+      </div>
+      <button id="lb-next" class="round" type="button" data-i18n-label="next">→</button>
+    </div>
+    <div class="lb-foot"><div class="line"><span data-i18n="date"></span><span id="lb-date"></span></div><button id="lb-remove" class="btn" type="button" data-i18n="removePhoto"></button></div>
+  </dialog>
+
+  <dialog id="review" class="sheet">
+    <div class="bar"><span class="eyebrow" data-i18n="review"></span><button class="close" type="button" data-close data-i18n-label="close">×</button></div>
+    <p data-i18n="reviewText"></p>
+    <ul id="review-list"></ul>
+    <button id="review-save" class="btn primary wide" type="button" data-i18n="save"></button>
+  </dialog>
+
+  <dialog id="guide" class="sheet">
+    <div class="bar"><span class="eyebrow" data-i18n="guide"></span><button class="close" type="button" data-close data-i18n-label="close">×</button></div>
+    <ol>
+      <li><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M3 12c0-2 4-3.5 9-3.5s9 1.5 9 3.5-4 3.5-9 3.5"/><path d="m14.5 13-2.5 2.5 2.5 2.5"/></svg></span><div><strong data-i18n="guideSpinTitle"></strong><span data-i18n="guideSpinText"></span></div></li>
+      <li><span class="icon"><svg viewBox="0 0 24 24"><path d="M18.9 11q.1-.8.1-1.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21l1.8-1.7"/><circle cx="12" cy="9.5" r="2.5"/><path d="M18 14.5v6m-3-3h6"/></svg></span><div><strong data-i18n="guideAddTitle"></strong><span data-i18n="guideAddText"></span></div></li>
+      <li><span class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-4 3 2.5 3-3 4 4"/></svg></span><div><strong data-i18n="guideOpenTitle"></strong><span data-i18n="guideOpenText"></span></div></li>
+      <li><span class="icon"><svg viewBox="0 0 24 24"><path d="M8.5 19.5s5.7-5.1 5.7-9.5a5.7 5.7 0 1 0-11.4 0c0 4.4 5.7 9.5 5.7 9.5Z"/><circle cx="8.5" cy="10" r="1.9"/><path d="M13 3.7a5.5 5.5 0 0 1 7.7 7"/><circle cx="17.3" cy="16.3" r="3"/><path d="m19.5 18.5 2.5 2.5"/></svg></span><div><strong data-i18n="guideFindTitle"></strong><span data-i18n="guideFindText"></span></div></li>
+    </ol>
+    <button class="btn primary" type="button" data-close data-i18n="guideStart" autofocus></button>
+    <button id="load-sample" class="link" type="button" data-i18n="sample"></button>
+  </dialog>
+
+  <dialog id="account" class="sheet">
+    <div class="bar"><span id="account-title" class="eyebrow"></span><button class="close" type="button" data-close data-i18n-label="close">×</button></div>
+    <form id="account-form">
+      <label for="account-name" data-i18n="username"></label>
+      <input id="account-name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="account-password" data-i18n="password"></label>
+      <input id="account-password" type="password" required>
+      <label class="check"><input id="account-show" type="checkbox"> <span data-i18n="showPassword"></span></label>
+      <p id="account-rule" class="fine" data-i18n="passwordRule"></p>
+      <p id="account-error" role="alert"></p>
+      <button id="account-submit" class="btn primary wide" type="submit"></button>
+      <button id="account-switch" class="link" type="button"></button>
+      <button id="account-guest" class="link" type="button" data-i18n="asGuest"></button>
+      <p class="fine" data-i18n="demoAccount"></p>
+    </form>
+  </dialog>
+
+  <dialog id="search" class="sheet">
+    <div class="bar"><span class="eyebrow" data-i18n="searchTitle"></span><button class="close" type="button" data-close data-i18n-label="close">×</button></div>
+    <input id="search-input" type="search" autocomplete="off" data-i18n-ph="searchHint">
+    <ul id="search-results"></ul>
+  </dialog>
+
+  <button id="add-here" class="btn primary" type="button" hidden></button>
+  <div id="tooltip" hidden></div>
+  <div id="toast" role="status" popover="manual" hidden></div>
+  <footer>Not affiliated with the LEGO Group · Map: Natural Earth · Cities: GeoNames (CC BY 4.0), DataV.GeoAtlas / Amap</footer>
+</body>
+</html>
