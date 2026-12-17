@@ -1,13 +1,15 @@
 // DEMO accounts. They live in this browser only, so they show how signing in would feel
 // but do NOT sync between computers. For real accounts, replace this file (and store.js)
 // with a cloud service such as Supabase or Firebase and keep the same functions.
-const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-const newDatabase = () => `brick-atlas-${crypto.randomUUID()}`;
+// Every key starts with felt-globe: so this site never shares saved places or accounts with another site on the same address.
+const PREFIX = 'felt-globe:';
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(PREFIX + key)) ?? fallback; } catch { return fallback; } };
+const write = (key, value) => localStorage.setItem(PREFIX + key, JSON.stringify(value));
+const newDatabase = () => `felt-globe-${crypto.randomUUID()}`;
 
 const accounts = () => new Map(read('demo-accounts', []));
 const saveAccounts = map => write('demo-accounts', [...map]);
-const guestDatabase = () => read('guest-db', 'brick-atlas');
+const guestDatabase = () => read('guest-db', 'felt-globe');
 const toKey = name => name.trim().normalize('NFC').toLowerCase();
 
 const toHex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
@@ -47,4 +49,4 @@ export async function logIn(name, password) {
   return null;
 }
 
-export const logOut = () => localStorage.removeItem('demo-session');
+export const logOut = () => localStorage.removeItem(PREFIX + 'demo-session');
